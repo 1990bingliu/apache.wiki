@@ -21,6 +21,12 @@ Server compiled with....
 2. worker 是多进程多线程模型，一个进程有多个线程，每个线程处理一个连接。与prefork相比，worker模式更节省系统的内存资源。不过，需要注意worker模式下的Apache与php等程序模块的兼容性。
 3. event 是worker模式的变种，它把服务进程从连接中分离出来,在开启KeepAlive场合下相对worker模式能够承受的了更高的并发负载。
 
+prefork和worker模式的比较prefork模式使用多个子进程，每个子进程只有一个线程。每个进程在某个确定的时间只能维持一个连接。在大多数平台上，Prefork MPM在效率上要比Worker MPM要高，但是内存使用大得多。
+
+prefork的无线程设计在某些情况下将比worker更有优势：它可以使用那些没有处理好线程安全的第三方模块，并且对于那些线程调试困难的平台而言，它也更容易调试一些。worker模式使用多个子进程，每个子进程有多个线程。每个线程在某个确定的时间只能维持一个连接。通常来说，在一个高流量的HTTP服务器上，Worker MPM是个比较好的选择，因为Worker MPM的内存使用比Prefork MPM要低得多。
+
+但worker MPM也由不完善的地方，如果一个线程崩溃，整个进程就会连同其所有线程一起"死掉".由于线程共享内存空间，所以一个程序在运行时必须被系统识别为"每个线程都是安全的"。总的来说，prefork方式速度要稍高于worker，然而它需要的cpu和memory资源也稍多于woker。
+
 ## prefork模式(apache默认)及worker模式 配置参数
 
 ```
@@ -89,3 +95,26 @@ MaxRequestsPerChild   0 #推荐设置：小=10000 中或大=10000~50000
 
 # 如何实时测试服务器压力
 自带测试工具 `ab -n 1000 -c 10 127.0.0.1/index.php`
+
+# 
+* 升级 Apache 到最新版本，新版本往往包含性能提升和安全更新。 
+* 在 httpd.conf 中设置 "HostNameLookups off" 能避免针对每个访问者的 DNS 域名的反向查询。 
+* 对于繁忙的网站，在 httpd.conf 中设置 "MaxClients 230" 或者更高。这项设置让更多的 httpd 进程同时响应请求，并避免了处理器排队的情况发生。 
+* 采用另外一台服务器处理图片文件。 
+* 缺保您的 Web 页面和 CGI 页面采用了浏览器缓冲技术。具体的文章可以参考本站：采用 mod_gzip 加速 Zope 和 Apache 
+* 保持您的 Apache 苗条，编译那些仅仅需要的模块，在编译之前，修改 src/Configuration 文件，在那些不需要的模块之前用 # 号注释掉。 
+* 如果不需要流量日志，那么把 httpd.conf 中的 TransferLog 指向到 /dev/null/ 
+* 除非你确定使用 .htaccess 文件来控制一些目录的权限，否则设置 "AllowOverride None" ，这样就免去 Apache 在每个目录搜索 .htaccess 文件的劳役之苦。 
+* 不要让不需要的后台进程运行。 
+* 千万不要把页面或者日志文件写到网络磁盘上，例如 NFS。 
+* 不要让 Apache (httpd) 运行于 inetd 模式。 
+* 不要让 X Windows 运行在你的 Web 服务器上，用 Ctrl-Alt-Backspace 关闭 X 。 
+* 避免使用 SSI tag。
+* 在 CGI 脚本中： 
+　　　　** 文件 I/O：打开的文件数目越少越好。 
+　　　　** Shell 命令：采用全路径来调用 shell 命令。 
+　　　　** 如果你的网站主要以 CGI 来驱动，那么请使用 mod_perl。 
+　　　　** 在你的 Web 页面目录中，不要让文件数超过 1000 个，文件越多花费在定位上的时间也越多。 
+* 在 Web 服务器上的图片越少越好，保证每个图片都经由图片压缩器运行。 
+* 对你的网站做压力测试，建议采用 Apache 自带的 ab 命令来测试。 
+* 为了最好的性能，最好把网线拔掉，这样你的 Web 服务器就十分安全，而且负载马上降为 0。
