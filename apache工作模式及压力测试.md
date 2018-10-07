@@ -28,11 +28,11 @@ Server compiled with....
 # 默认配置如下
 <IfModule mpm_prefork_module>
 #ServerLimit 256
-StartServers 5
-MinSpareServers 5
-MaxSpareServers 10
-MaxRequestWorkers 150
-MaxConnectionsPerChild 0
+StartServers          5 #推荐设置：小=默认 中=20~50 大=50~100
+MinSpareServers       5 #推荐设置：与StartServers保持一致
+MaxSpareServers      10 #推荐设置：小=20 中=30~80 大=80~120 
+MaxClients          150 #推荐设置：小=500 中=500~1500 大型=1500~3000
+MaxRequestsPerChild   0 #推荐设置：小=10000 中或大=10000~500000
 </IfModule>
 
 # ServerLimit:  服务器最大进程限制数（Apache默认256），该数值应大于等于MaxRequestWorkers，否则MaxRequestWorkers无法设置
@@ -44,6 +44,12 @@ MaxConnectionsPerChild 0
 ```
 * ServerLimit，取决于你系统的资源，每个apache进程默认占用20M内存，基本可以按照这个公式来计算：最大内存*80%/2M=ServerLimit
 * MaxRequestWorkers，一般apache线程数不会超过100，为什么？内存为2G的，100个线程就近2G了。
+```
+如果网站的pv值 百万
+ServerLimit 2500 *# 用于修改apache编程参数
+MaxClients 2000 *# 最大并发数
+```
+注:调到这就是极限了,要是网站访问还是大,哪就要增加apache服务器了
 * MinSpareServers,如果当前空闲子进程数少于MinSpareServers ，那么Apache将以第一秒一个，第二秒两个，第三秒四个，按指数递增个数的速度产生新的子进程。`在一台压力大(并发访问2800)的服务器上，MaxSpareServers这个值设置的是200`
 * MaxRequestsPerChild,指令设置每个子进程在其生存期内允许伺服的最大请求数量。完成了指定的请求数后，会自动结束。好处：可防止偶然的内存泄露。若为0，可服务无限次。另外，kepalive连接，只计一个数
 * Keep-Alive 默认：ON 
@@ -54,7 +60,17 @@ MaxConnectionsPerChild 0
 ## worker模式
 Worker MPM支持混合的多线程多进程。由于使用线程来处理请求，所以可以处理海量请求，而系统资源的开销小于基于进程的MPM。但是，它也使用了多进程，每个进程又有多个线程，以获得基于进程的MPM的稳定性。每个进程可以拥有的线程数量是固定的。服务器会根据负载情况增加或减少进程数量。一个单独的控制进程(父进程)负责子进程的建立。每个子进程可以建立ThreadsPerChild数量的服务线程和一个监听线程，该监听线程监听接入请求并将其传递给服务线程处理和应答。
 ```
-
+<IfModule mpm_worker_module>
+StartServers          2 #推荐设置：小=默认 中=3~5 大=5~10
+MaxClients          150 #推荐设置：小=500 中=500~1500 大型=1500~3000
+MinSpareThreads      25 #推荐设置：小=默认 中=50~100 大=100~200
+MaxSpareThreads      75 #推荐设置：小=默认 中=80~160 大=200~400 
+ThreadsPerChild      25 #推荐设置：小=默认 中=50~100 大型=100~200
+MaxRequestsPerChild   0 #推荐设置：小=10000 中或大=10000~50000
+(此外，如果MaxClients/ThreadsPerChild大于16，还需额外设置ServerLimit参数，ServerLimit必须大于等于 MaxClients/ThreadsPerChild 的值。)
+</IfModule>
+```
+```
 　　StartServers　　　　　　 3   　　   //apache已启动马上创建3个httpd进程（ps aux可以看到）
 　　MaxClients　　　　　　　2000       //同一时间最大接受2000个请求（其实就是2000个线程）
 　　ServerLimit　　　　　　　25 　　  //apache最大能启动25个进程。
