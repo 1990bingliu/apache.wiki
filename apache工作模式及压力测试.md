@@ -17,7 +17,11 @@ Server compiled with....
 **Server MPM** 即为当前apache的工作模式（MPM：Multi-Processing Module,多路处理模块）
 
 ## 各工作模式的区别
-* prefork模式
+1. prefork 中没有线程的概念，是多进程模型，一个进程处理一个连接；稳定；响应快。其缺点是在连接数比较大时就非常消耗内存。
+2. worker 是多进程多线程模型，一个进程有多个线程，每个线程处理一个连接。与prefork相比，worker模式更节省系统的内存资源。不过，需要注意worker模式下的Apache与php等程序模块的兼容性。
+3. event 是worker模式的变种，它把服务进程从连接中分离出来,在开启KeepAlive场合下相对worker模式能够承受的了更高的并发负载。
+
+## prefork模式及worker模式 配置参数
 
 ```
 # 配置路径 /etc/apache2/mods-available/mpm_prefork.conf
@@ -42,10 +46,13 @@ MaxConnectionsPerChild 0
 * MinSpareServers,如果当前空闲子进程数少于MinSpareServers ，那么Apache将以第一秒一个，第二秒两个，第三秒四个，按指数递增个数的速度产生新的子进程。`在一台压力大(并发访问2800)的服务器上，MaxSpareServers这个值设置的是200`
 * MaxRequestsPerChild,指令设置每个子进程在其生存期内允许伺服的最大请求数量。完成了指定的请求数后，会自动结束。好处：可防止偶然的内存泄露。若为0，可服务无限次。
 
+
+
+
 # 如何查看或监测当前apache的工作压力（服务器的请求量）
 
-监控` watch -n 1 -d "pgrep apache|wc -l"`
-
+监控当前apache线程总数：` watch -n 1 -d "pgrep apache|wc -l"`
+计算当前apahce平均内存占用大小 `ps aux|grep -v grep|awk '/apache2/{sum+=$6;n++};END{print sum/n}'`
 
 # 如何实时测试服务器压力
 自带测试工具 `ab -n 1000 -c 10 127.0.0.1/index.php`
