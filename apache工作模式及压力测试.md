@@ -1,5 +1,5 @@
 # 如何查看当前apache的工作模式prefork worker还是event模式？
-* 查看apache工作模式 `$ apachectl -V` (注:apachectl可理解为apache control，其实是一段bash脚本)
+## 查看apache工作模式 `$ apachectl -V` (注:apachectl可理解为apache control，其实是一段bash脚本)
 ```
 Server version: Apache/2.4.18 (Ubuntu)
 Server built:   2018-06-07T19:43:03
@@ -16,12 +16,36 @@ Server compiled with....
 ```
 **Server MPM** 即为当前apache的工作模式（MPM：Multi-Processing Module,多路处理模块）
 
+## 各工作模式的区别
+* prefork模式
+
+```
+# 配置路径 /etc/apache2/mods-available/mpm_prefork.conf
+# 默认配置如下
+<IfModule mpm_prefork_module>
+#ServerLimit 256
+StartServers 5
+MinSpareServers 5
+MaxSpareServers 10
+MaxRequestWorkers 150
+MaxConnectionsPerChild 0
+</IfModule>
+
+# ServerLimit:  服务器最大进程限制数（Apache默认256），该数值应大于等于MaxRequestWorkers，否则MaxRequestWorkers无法设置
+# StartServers:　　默认开始的服务器进程数
+# MinSpareServers:　　最小的空闲进程数
+# MaxSpareServers:　　最大的空闲进程数
+# MaxRequestWorkers:　　最大数量的服务器进程数,2.3.13之前叫MaxClients ，最重要的一个参数
+# MaxConnectionsPerChild:　　最大连接数的一个服务器进程服务
+```
+* ServerLimit，取决于你系统的资源，每个apache进程默认占用2M内存，基本可以按照这个公式来计算：最大内存*80%/2M=ServerLimit
+* MinSpareServers,如果当前空闲子进程数少于MinSpareServers ，那么Apache将以第一秒一个，第二秒两个，第三秒四个，按指数递增个数的速度产生新的子进程。`在一台压力大(并发访问2800)的服务器上，MaxSpareServers这个值设置的是200`
+* MaxRequestsPerChild,指令设置每个子进程在其生存期内允许伺服的最大请求数量。完成了指定的请求数后，会自动结束。好处：可防止偶然的内存泄露。若为0，可服务无限次。
 
 # 如何查看或监测当前apache的工作压力（服务器的请求量）
 
+监控` watch -n 1 -d "pgrep apache|wc -l"`
 
 
-# 如何测试服务器压力
-
-
-
+# 如何实时测试服务器压力
+自带测试工具 `ab -n 1000 -c 10 127.0.0.1/index.php`
