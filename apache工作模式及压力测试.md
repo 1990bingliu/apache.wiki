@@ -21,7 +21,7 @@ Server compiled with....
 2. worker 是多进程多线程模型，一个进程有多个线程，每个线程处理一个连接。与prefork相比，worker模式更节省系统的内存资源。不过，需要注意worker模式下的Apache与php等程序模块的兼容性。
 3. event 是worker模式的变种，它把服务进程从连接中分离出来,在开启KeepAlive场合下相对worker模式能够承受的了更高的并发负载。
 
-## prefork模式及worker模式 配置参数
+## prefork模式(apache默认)及worker模式 配置参数
 
 ```
 # 配置路径 /etc/apache2/mods-available/mpm_prefork.conf
@@ -51,7 +51,20 @@ MaxConnectionsPerChild 0
 * KeepAliveTimeout 默认：5 ，到达该时间后，将关闭keepalive
 * TimeOut 默认：300 ，
 
+## worker模式
+Worker MPM支持混合的多线程多进程。由于使用线程来处理请求，所以可以处理海量请求，而系统资源的开销小于基于进程的MPM。但是，它也使用了多进程，每个进程又有多个线程，以获得基于进程的MPM的稳定性。每个进程可以拥有的线程数量是固定的。服务器会根据负载情况增加或减少进程数量。一个单独的控制进程(父进程)负责子进程的建立。每个子进程可以建立ThreadsPerChild数量的服务线程和一个监听线程，该监听线程监听接入请求并将其传递给服务线程处理和应答。
+```
 
+　　StartServers　　　　　　 3   　　   //apache已启动马上创建3个httpd进程（ps aux可以看到）
+　　MaxClients　　　　　　　2000       //同一时间最大接受2000个请求（其实就是2000个线程）
+　　ServerLimit　　　　　　　25 　　  //apache最大能启动25个进程。
+　　MinSpareThreads　　　　50 　　  //apache至少要有50个空闲线程，用来等待接下来的请求，不满则由进程创建线程
+　　MaxSpareThreads　　　  200 　　//apache最多能有200个线程，超出了200个线程，则杀死多余的线程
+　　ThreadLimit　　　　　　  200 　　//限制一个进程最多只能创建200个线程
+　　ThreadsPerChild　　　　 100 　　//设定一个进程固定创建100个线程
+　　MaxRequestsPerChild　　10000   //设定当一个进程一共接受过10000此请求之后被杀死。以释放内存。
+```
+将apache设为worker模式是需要在编译apache时配置参数
 
 # 如何查看或监测当前apache的工作压力（服务器的请求量）
 
