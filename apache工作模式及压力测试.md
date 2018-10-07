@@ -45,7 +45,10 @@ MaxConnectionsPerChild 0
 * ServerLimit，取决于你系统的资源，每个apache进程默认占用2M内存，基本可以按照这个公式来计算：最大内存*80%/2M=ServerLimit
 * MinSpareServers,如果当前空闲子进程数少于MinSpareServers ，那么Apache将以第一秒一个，第二秒两个，第三秒四个，按指数递增个数的速度产生新的子进程。`在一台压力大(并发访问2800)的服务器上，MaxSpareServers这个值设置的是200`
 * MaxRequestsPerChild,指令设置每个子进程在其生存期内允许伺服的最大请求数量。完成了指定的请求数后，会自动结束。好处：可防止偶然的内存泄露。若为0，可服务无限次。
-
+* Keep-Alive 
+* MaxKeepAliveRequests 
+* KeepAliveTimeout 
+* TimeOut
 
 
 
