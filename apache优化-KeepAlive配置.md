@@ -1,4 +1,4 @@
-# KeepAlive的作用 
+# apache2 KeepAlive的作用 
 
 那么我们考虑3种情况：
 　　1。用户浏览一个网页时，除了网页本身外，还引用了多个 javascript 文件，多个 css 文件，多个图片文件，并且这些文件都在同一个 HTTP 服务器上。
