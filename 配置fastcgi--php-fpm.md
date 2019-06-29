@@ -10,3 +10,17 @@
 `` 
 
 * 如何设置为fastcgi
+- step.1 安装`libapache2-mod-fastcgi`
+```
+$ sudo apt-get install libapache2-mod-fastcgi
+```
+- step.2 启动`mod-fastcgi`及`actions`模块；同时关闭`mod-php`
+```
+$ a2enmod fastcgi //
+$ a2enmod actions //
+$ a2dismod php7.0
+```
+- step.3 配置fastcgi
+```
+
+```
