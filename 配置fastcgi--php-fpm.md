@@ -1,0 +1,12 @@
+### ubuntu下apache2配置 fastcgi模式
+
+* 查看当前php的工作模式
+``
+1. 查看apache2所有启动的模块 `$ apache2ctl -M`
+出现了`php7_module` ，当前php解析器是作为apache2的一个模块工作的
+2. 查看phpinfo，搜索`Server API`,可以看到其值为 `Apache 2.0 Handler`
+3. 在phpinfo `Loaded Modules`也可以看到 apache2加载的所有模块，可以看到`mod_php7`
+
+`` 
+
+* 如何设置为fastcgi
