@@ -24,3 +24,10 @@ $ a2dismod php7.0
 ```
 
 ```
+
+### php-fpm的 配置目录
+注意 启用php-fpm后，php.ini的配置文件不就原来`/etc/php/7.0/apache2/php.ini`的配置文件了
+```
+/etc/php/7.0/fpm/php-fpm.conf
+/etc/php/7.0/fpm/php.ini
+```
