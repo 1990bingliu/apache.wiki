@@ -39,7 +39,7 @@ $ sudo service apache2 restart
 
 ```
 - step.4 重载一下fpm `$ sduo service php7.0-fpm reload`
-- step.5 查看一下`phpinfo()` ,搜索`Server API`,可以看到其值为 `FPM/FastCGI ` 设置成功
+- step.5 查看一下`phpinfo()` ,搜索`Server API`,可以看到其值为 `FPM/FastCGI ` 设置成功; 搜索`Loaded Modules` 也看不到apache2的加载模块了，因为当前php解析器与apache分离的，所以没apache2的加载模块信息
 
 ### php-fpm的 配置目录
 注意 启用php-fpm后，php.ini的配置文件不就原来`/etc/php/7.0/apache2/php.ini`的配置文件了
