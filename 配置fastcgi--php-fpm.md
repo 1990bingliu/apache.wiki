@@ -16,9 +16,10 @@ $ sudo apt-get install libapache2-mod-fastcgi
 ```
 - step.2 启动`mod-fastcgi`及`actions`模块；同时关闭`mod-php`
 ```
-$ a2enmod fastcgi //
-$ a2enmod actions //
-$ a2dismod php7.0
+$ sudo a2enmod fastcgi //
+$ sudo a2enmod actions //
+$ sudo a2dismod php7.0
+$ sudo service apache2 restart 
 ```
 - step.3 配置fastcgi 模块
 ```
@@ -36,8 +37,9 @@ $ a2dismod php7.0
 
 </IfModule>
 
-
 ```
+- step.4 重载一下fpm `$ sduo service php7.0-fpm reload`
+- step.5 查看一下`phpinfo()` ,搜索`Server API`,可以看到其值为 `FPM/FastCGI ` 设置成功
 
 ### php-fpm的 配置目录
 注意 启用php-fpm后，php.ini的配置文件不就原来`/etc/php/7.0/apache2/php.ini`的配置文件了
