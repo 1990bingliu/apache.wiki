@@ -68,6 +68,13 @@ Loaded Configuration File 	        (none)
 
 猜想，是不是安装php-cgi时那些报错引起的？果然去另一台机安装时，发现里面真的有东西。
 
+#### `phpmyadmin`是站点内的软链接，访问时，主页的php原代码直接显示又是什么问题呢？根据上面的经验猜想，原来phpmyadmin在`mod_php`模式下可正常访问。现在不可以访问说明路径是没问题，但是无法解析。于是猜想phpmyadmin的配置文件设置问题。
+1. 找到phpmyadmin的配置文件`/etc/apahce2/conf-avaiable/phpmyadmin` 要是没有则把`/etc/phpmyadmin/apache2.conf` 拷贝过去
+2. 打开配置文件，加了`AddHandler fcgid-script .php` 重启apache2后，访问页面发现变成403了
+3. 继续添加`Options +ExecCGI` 重启后，终于可正确解析php(但是我的报错了，说缺少模块，但是显然是执行了php，原因是我的php.ini配置问题)
+
+
+
 ### 小结：实现ubuntu+apache2+fastcgi的组件
 ```
 sudo apt-get install libapache2-mod-fcgid
