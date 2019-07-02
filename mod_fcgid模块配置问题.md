@@ -67,8 +67,9 @@ Loaded Configuration File 	        (none)
 心里，只要把php.ini放在 `/etc/php/7.0/cgi`下就可以。打开该目录，里面是空的，奇怪。于是把php.ini 放到这里，结果又是显示上面的500错误。
 
 猜想，是不是安装php-cgi时那些报错引起的？果然去另一台机安装时，发现里面真的有东西。
+
+### 小结：实现ubuntu+apache2+fastcgi的组件
 ```
-小结：实现ubuntu+apache2+fastcgi的组件
 sudo apt-get install libapache2-mod-fcgid
 sudo apt-get install php-cgi
 
