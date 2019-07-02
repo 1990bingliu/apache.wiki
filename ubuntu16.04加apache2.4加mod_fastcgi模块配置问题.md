@@ -2,8 +2,8 @@
 问题现象如下：
 ```
 1. `info.php`文件在`/var/www/tp5/public/`目录下，访问`info.php`时，显示空白
-
 2. `phpmyadmin`是个软链接，在`/var/www/tp5/public/`目录下，访问时，直接显示主页的原代码
+3. `test.html`是个静态文件，访问时，可正常访问
 ```
 
 * apache2开启了`mod_fastcgi`、`actions`模块，关闭了`php_mod`模块
