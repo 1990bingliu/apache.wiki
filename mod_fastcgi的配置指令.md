@@ -65,3 +65,37 @@ ScriptAlias /cgi-bin/ /web/cgi-bin/
 对http://myserver/cgi-bin/foo的请求会引导服务器执行/web/cgi-bin/foo脚本.
 ```
 
+## Apache模块 mod_mime
+* AddHandler 指令
+```
+说明	在文件扩展名与特定的处理器之间建立映射
+语法	AddHandler handler-name extension [extension] ...
+作用域	server config, virtual host, directory, .htaccess
+覆盖项	FileInfo
+状态	基本(B)
+模块	mod_mime
+指定带extension扩展名的文件应被handler-name处理器来处理。这个映射关系会添加在所有有效的映射关系上，并覆盖所有相同的extension扩展名映射。例如，为了把扩展名为.cgi的文件作为CGI脚本来处理，你应该定义：
+
+AddHandler cgi-script .cgi
+
+一旦将上述定义放在你的http.conf文件中，所有包含.cgi扩展名的文件，都会被当成是CGI程序。
+
+extension参数是大小无关的，并且可以带或不带前导点。
+```
+
+* AddType 指令
+```
+说明	在给定的文件扩展名与特定的内容类型之间建立映射
+语法	AddType MIME-type extension [extension] ...
+作用域	server config, virtual host, directory, .htaccess
+覆盖项	FileInfo
+状态	基本(B)
+模块	mod_mime
+AddType指令在给定的文件扩展名与特定的内容类型之间建立映射关系。MIME-type指明了包含extension扩展名的文件的媒体类型。这个映射关系会添加在所有有效的映射关系上，并覆盖所有相同的extension扩展名映射。本指令可用来增加没有在媒体类型文件(参阅TypesConfig指令)中定义的映射关系。
+
+示例
+AddType image/gif .gif
+
+推荐使用AddType指令增加新的媒体类型映射关系，而不是改变TypesConfig文件。
+extension参数是大小无关的，并且可以带或不带前导点。
+```
