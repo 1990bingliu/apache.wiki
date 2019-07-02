@@ -1,7 +1,10 @@
 ### 采用ubuntu16.04+apache2.4+mod_fastcgi模块 运行php， 按如下配置，结果html可正常访问，php文件则直接显示原代码，或显示空白
+问题现象如下：
+```
+1. `info.php`文件在`/var/www/tp5/public/`目录下，访问`info.php`时，显示空白
 
-`info.php`文件在`/var/www/tp5/public/`目录下，访问`info.php`时，显示空白
-`phpmyadmin`是个软链接，在`/var/www/tp5/public/`目录下，访问时，直接显示主页的原代码
+2. `phpmyadmin`是个软链接，在`/var/www/tp5/public/`目录下，访问时，直接显示主页的原代码
+```
 
 * apache2开启了`mod_fastcgi`、`actions`模块，关闭了`php_mod`模块
 
