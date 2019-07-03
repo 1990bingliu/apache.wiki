@@ -47,3 +47,4 @@ $ sudo service apache2 restart
 /etc/php/7.0/fpm/php-fpm.conf 
 /etc/php/7.0/fpm/php.ini   -这是php-fpm专用php.ini配置文件
 ```
+
