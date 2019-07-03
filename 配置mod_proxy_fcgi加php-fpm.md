@@ -9,4 +9,11 @@
 apache下有多个fastCGI的支持方案：至少有mod_fcgi、mod_fastcgi、mod_proxy_fcgi等。这两个模块都有点老，尤其mod_fastcgi自从2007年以来就没有更新，略掉不谈，事实上没用过用。mod_proxy_fcgi模块是httpd 2.4+的版本正式引入，通过简洁的一行 ProxyPassMatch 指令即可。
 
 
-### 看干货
+### 
+官方文档说要使用mod_proxy_fcgi 必须先同时开启apache2的mod_proxy 及mod_proxy_fcig [官网mod_proxy_fcgi](http://httpd.apache.org/docs/current/mod/mod_proxy_fcgi.html)
+
+- step.1 这两个模块貌似安装apache2默认就安装有了的，直接启用
+```
+$ sudo a2enmod proxy proxy_fcgi
+
+- step.2 配置文件
