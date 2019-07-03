@@ -99,4 +99,4 @@ AddHandler fcgid-script .php  //没这个句，或着fcgid-script写错，页面
 ```
 
 ### 坑
-php 的beast.so模块 不可用，在php.ini中设置该扩展后，服务器报错500。
+php-cgi模式下的 php 的beast.so模块 不可用，在php.ini中设置该扩展后，服务器报错500。
