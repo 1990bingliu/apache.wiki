@@ -67,14 +67,16 @@ Loaded Configuration File 	        (none)
 ```
 心里，只要把php.ini放在 `/etc/php/7.0/cgi`下就可以。打开该目录，里面是空的，奇怪。于是把php.ini 放到这里，结果又是显示上面的500错误。
 
-猜想，是不是安装php-cgi时那些报错引起的？果然去另一台机安装时，发现里面真的有东西。
+猜想，是不是安装php-cgi时那些报错引起的？果然去另一台机安装时，发现里面真的有东西。（后来修复了php-cgi安装报错的问题，有了php.ini 发现还是一样报错，找到原因了，关闭beast.so扩展后，可正常访问，这个坑大了）
 
 #### 4.`phpmyadmin`是站点内的软链接，访问时，主页的php原代码直接显示又是什么问题呢？根据上面的经验猜想，原来phpmyadmin在`mod_php`模式下可正常访问。现在不可以访问说明路径是没问题，但是无法解析。于是猜想phpmyadmin的配置文件设置问题。
 1. 找到phpmyadmin的配置文件`/etc/apahce2/conf-avaiable/phpmyadmin` 要是没有则把`/etc/phpmyadmin/apache2.conf` 拷贝过去
 2. 打开配置文件，加了`AddHandler fcgid-script .php` 重启apache2后，访问页面发现变成403了
-3. 继续添加`Options +ExecCGI` 重启后，终于可正确解析php(但是我的报错了，说缺少模块，但是显然是执行了php，原因是我的php.ini配置问题)
+3. 继续添加`Options +ExecCGI` 重启后，终于可正确解析php(但是我的报错了，说缺少模块，但是显然是执行了php，原因是我的php.ini配置问题，后来重新正确安装了php-cgi，把php.ini配置正常，就可正确显示了)
 
-#### 5.以为到此结束了，随知道只有主页下的普通 info.php文件可以正常，`tp5/public` 通过路由规则的方式，访问url则无法访问，这个与mod_fcgid加php-fpm的方案好像是一样的。
+#### 5.以为到此结束了，随知道只有主页下的普通 info.php文件可以正常，`/app/module/meth` 通过路由规则的方式，访问url则无法访问，这个与mod_fcgid加php-fpm的方案好像是一样的问题。
+
+这个应该是路由重写的问题，使用`index.php/app/module/meth` 则可正常路由。因此需要解决路由的问题。
 
 
 ### 小结：实现ubuntu+apache2+fastcgi的组件
@@ -95,3 +97,6 @@ AddHandler fcgid-script .php  //没这个句，或着fcgid-script写错，页面
 # 以下指令必须放在指定目录下
 #Options +ExecCGI               //没这个选项，将返回403，被禁止，这表必须放在虚拟目录下
 ```
+
+### 坑
+php 的beast.so模块 不可用，在php.ini中设置该扩展后，服务器报错500。
