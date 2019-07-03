@@ -102,5 +102,4 @@ AddHandler fcgid-script .php  //没这个句，或着fcgid-script写错，页面
 ### 坑
 - php-cgi模式下的 php 的beast.so模块 不可用，在php.ini中设置该扩展后，服务器报错500。
 - mod_fcgid模式下没有 指令，意味着php-cgi只能是在本地运行哦
-- mod_fcgid模式下 没有找到与php-fpm相结合使用的资料（或许有，当找到 直接使用 FcgidWrapper 指向本地的php-fpm是报错的）
-
+- mod_fcgid模式下 没有找到与php-fpm相结合使用的资料（或许有，当找到 直接使用 FcgidWrapper 指向本地的php-fpm是报错的）,但是mod_fastcgi貌似可以同时适配php-cgi及php-fpm
