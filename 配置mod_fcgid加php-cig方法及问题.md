@@ -97,6 +97,7 @@ AddHandler fcgid-script .php  //没这个句，或着fcgid-script写错，页面
 # 以下指令必须放在指定目录下
 #Options +ExecCGI               //没这个选项，将返回403，被禁止，这表必须放在虚拟目录下
 ```
+成功配置完成后的phpinfo()信息 中的 `Server API` 显示 `CGI/FastCGI `
 
 ### 坑
 - php-cgi模式下的 php 的beast.so模块 不可用，在php.ini中设置该扩展后，服务器报错500。
