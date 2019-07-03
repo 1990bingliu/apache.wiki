@@ -76,7 +76,7 @@ Loaded Configuration File 	        (none)
 
 #### 5.以为到此结束了，随知道只有主页下的普通 info.php文件可以正常，`/app/module/meth` 通过路由规则的方式，访问url则无法访问，这个与mod_fcgid加php-fpm的方案好像是一样的问题。
 
-这个应该是路由重写的问题，使用`index.php/app/module/meth` 则可正常路由。因此需要解决路由的问题。
+这个应该是路由重写的问题，使用`index.php/app/module/meth` 则可正常路由。因此需要解决路由的问题。暂进没解，原来在php_mod模式下可正常重写路由，而在php_fcgid中路由重写出问题了。
 
 
 ### 小结：实现ubuntu+apache2+fastcgi的组件
