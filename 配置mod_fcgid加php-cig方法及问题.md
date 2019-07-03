@@ -41,9 +41,9 @@
 ```
 ### 以下内容为坑
 
-#### 刚开始把`AddHandler fcgid-script .php` 写成以 `AddHandler fcgi-script .php` 导致只能访问html，php无法访问，页面显示为空
+#### 1.刚开始把`AddHandler fcgid-script .php` 写成以 `AddHandler fcgi-script .php` 导致只能访问html，php无法访问，页面显示为空
 
-#### 当加上了 `FcgidWrapper /usr/lib/cgi-bin/php7.0` 时，html可正常访问，php文件访问：`返回500`
+#### 2.当加上了 `FcgidWrapper /usr/lib/cgi-bin/php7.0` 时，html可正常访问，php文件访问：`返回500`
 ```
 Internal Server Error
 
@@ -53,9 +53,10 @@ Please contact the server administrator at webmaster@localhost to inform them of
 
 More information about this error may be available in the server error log.
 ```
+这个500问题如何解决呢，看下面
 
 ### `FcgidWrapper /usr/lib/cgi-bin/php7.0` 这个坑很大
-1. 这个里是指定fcgid的解析器，网上找了很久，都没找到这个解析器在哪里。以为直接用`/usr/bin/php`即可，用`$ apache2ctl -t`测试配置文档是没问题的，然而返回的是500，报错更上成的是一样的，就好像没设置一样。
+1. 这个里是指定fcgid的解析器，网上找了很久，都没找到这个解析器在本地的哪里。以为直接用`/usr/bin/php`即可，用`$ apache2ctl -t`测试配置文档是没问题的，然而返回的是500，报错更上成的是一样的，就好像没设置一样。
 
 2. 最后找了很，在这里[mod_fcgid官网](http://httpd.apache.org/mod_fcgid/mod/mod_fcgid.html)及[fcgid的一个配置](https://www.cnblogs.com/java-home/archive/2012/08/13/2641607.html) 发现`FcgidWrapper`是怎么用的。于是猜想，是不是需要安装一个叫`php-cgi` 的东西呢？ 于是式了一下 apt-get install php-cgi 真的有。安装后`/usr/bin/php-cgi`与`/usr/lib/cgi-bin/php7.0`都有可以用。松了一大口气
 
@@ -68,11 +69,12 @@ Loaded Configuration File 	        (none)
 
 猜想，是不是安装php-cgi时那些报错引起的？果然去另一台机安装时，发现里面真的有东西。
 
-#### `phpmyadmin`是站点内的软链接，访问时，主页的php原代码直接显示又是什么问题呢？根据上面的经验猜想，原来phpmyadmin在`mod_php`模式下可正常访问。现在不可以访问说明路径是没问题，但是无法解析。于是猜想phpmyadmin的配置文件设置问题。
+#### 4.`phpmyadmin`是站点内的软链接，访问时，主页的php原代码直接显示又是什么问题呢？根据上面的经验猜想，原来phpmyadmin在`mod_php`模式下可正常访问。现在不可以访问说明路径是没问题，但是无法解析。于是猜想phpmyadmin的配置文件设置问题。
 1. 找到phpmyadmin的配置文件`/etc/apahce2/conf-avaiable/phpmyadmin` 要是没有则把`/etc/phpmyadmin/apache2.conf` 拷贝过去
 2. 打开配置文件，加了`AddHandler fcgid-script .php` 重启apache2后，访问页面发现变成403了
 3. 继续添加`Options +ExecCGI` 重启后，终于可正确解析php(但是我的报错了，说缺少模块，但是显然是执行了php，原因是我的php.ini配置问题)
 
+#### 5.以为到此结束了，随知道只有主页下的普通 info.php文件可以正常，`tp5/public` 通过路由规则的方式，访问url则无法访问，这个与mod_fcgid加php-fpm的方案好像是一样的。
 
 
 ### 小结：实现ubuntu+apache2+fastcgi的组件
