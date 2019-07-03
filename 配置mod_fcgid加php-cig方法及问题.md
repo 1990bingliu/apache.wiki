@@ -88,7 +88,10 @@ sudo a2enmod fcgid actions
 ```
 关键配置
 ```
-#FcgidWrapper /usr/lib/cgi-bin/php7.0  //这是指定php-cgi解析器的，没这个将服务器将返回500
-#Options +ExecCGI               //没这个选项，将返回403，被禁止
-#AddHandler fcgid-script .php  //没这个句，或着fcgid-script写错，页面无法显示任何东西
+# 以下两条指令可放在公共conf下，如fcgid.conf中
+FcgidWrapper /usr/lib/cgi-bin/php7.0  //这是指定php-cgi解析器的，没这个将服务器将返回500
+AddHandler fcgid-script .php  //没这个句，或着fcgid-script写错，页面无法显示任何东西 或显示原代码
+
+# 以下指令必须放在指定目录下
+#Options +ExecCGI               //没这个选项，将返回403，被禁止，这表必须放在虚拟目录下
 ```
