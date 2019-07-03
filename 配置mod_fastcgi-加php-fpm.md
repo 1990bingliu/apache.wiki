@@ -25,13 +25,7 @@ $ sudo service apache2 restart
 ```
 <IfModule mod_fastcgi.c>
 
-  AddType application/x-httpd-php .php
-
-  AddHandler php7-fcgi .php
-
-  Action php7-fcgi /php7-fastcgi
-
-  Alias /php7-fastcgi /var/www/tp5/public  #第二个参数是php程序路径
+  AddHandler fastcgi-script .php
   
   FastCgiExternalServer /var/www/tp5/public -socket /var/run/php/php7.0-fpm.sock -pass-header Authorization  #这是指定fastCgi执行服务器交由 php-fpm处理
 
