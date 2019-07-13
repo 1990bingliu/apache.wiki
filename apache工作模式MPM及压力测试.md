@@ -93,6 +93,7 @@ MaxRequestsPerChild   0 #推荐设置：小=10000 中或大=10000~50000
 # 如何查看或监测当前apache的工作压力（服务器的请求量）
 
 监控当前apache线程总数：` watch -n 1 -d "pgrep apache|wc -l"`
+
 计算当前apahce平均内存占用大小 `ps aux|grep -v grep|awk '/apache2/{sum+=$6;n++};END{print sum/n}'`(注意：可通过调整$6,$4,$3查看内存\CPU使用百分比，或修改输出公式为num，查看总量)
 
 # 如何实时测试服务器压力
